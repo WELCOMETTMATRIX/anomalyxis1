@@ -73,6 +73,13 @@ function Laptop({ onDone }: { onDone: () => void }) {
     const r = THREE.MathUtils.lerp(5.6, 4.2, orbit);
     const start = new THREE.Vector3(Math.sin(a) * r, THREE.MathUtils.lerp(2.6, 1.6, orbit), Math.cos(a) * r - 0.6);
     const end = new THREE.Vector3(0, 0.95, -0.72);
+    // portrait phones: widen lens + pull back so the whole laptop fits
+    const asp = state.size.width / state.size.height;
+    const fit = asp < 1 ? 1 + (1 - asp) * 1.1 : 1;
+    const cam = camera as THREE.PerspectiveCamera;
+    const fov = asp < 1 ? 48 : 38;
+    if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    start.multiplyScalar(fit);
     camera.position.lerpVectors(start, end, dive);
     camera.lookAt(0, THREE.MathUtils.lerp(0.5, 0.95, Math.max(orbit * 0.6, dive)), -1.1);
     state.scene.rotation.y = Math.sin(time * 0.3) * 0.02 * (1 - dive);
@@ -123,7 +130,7 @@ function Laptop({ onDone }: { onDone: () => void }) {
 
 export default function IntroLaptop({ onDone }: { onDone: () => void }) {
   return (
-    <Canvas camera={{ position: [4, 2.6, 4], fov: 38, near: 0.05 }} dpr={[1, 2]} gl={{ antialias: true }}>
+    <Canvas camera={{ position: [4, 2.6, 4], fov: 38, near: 0.05 }} dpr={typeof window !== "undefined" && innerWidth < 768 ? [1, 1.5] : [1, 2]} gl={{ antialias: true, powerPreference: "high-performance" }}>
       <color attach="background" args={["#0e0c0a"]} />
       <fog attach="fog" args={["#0e0c0a", 6, 14]} />
       <ambientLight intensity={0.35} />
