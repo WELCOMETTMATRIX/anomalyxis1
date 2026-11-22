@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+# AGENTS
+- 3D scenes live in src/components (IntroLaptop, AnomalyScene) and load lazily on an ssr:false index route; scroll progress is shared via the mutable `scroll` object to avoid React re-renders per frame.
